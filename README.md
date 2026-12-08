@@ -1,58 +1,62 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# TransLoka — Sistem Informasi Pengelolaan Transportasi Lokal
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+**TransLoka** adalah aplikasi web dinamis dan interaktif berbasis **Laravel 13 (PHP 8.4)** dan **MySQL 8.4** untuk pengelolaan transportasi lokal perkotaan (Angkot, Bentor Listrik, Mikrobus, dan Shuttle). Aplikasi ini dikembangkan sebagai proyek Tugas Besar Mata Kuliah Pemrograman Web Berbasis Framework.
 
-## About Laravel
+## Fitur Utama
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+### Portal Penumpang & Publik
+- **Beranda Operasional & Skema Koridor Interaktif (`/`)**: Menampilkan statistik langsung dari MySQL, peta skematik koridor SVG interaktif yang dapat diklik, daftar keberangkatan terdekat, direktori rute, serta kisi armada bertugas.
+- **Pencarian Jadwal Dinamis (`/jadwal`)**: Penyaringan jadwal keberangkatan berdasarkan terminal asal, tujuan, kategori armada, tanggal, dan kata kunci secara dinamis melalui AJAX JSON.
+- **Direktori Rute & Kalkulator Tarif (`/rute`)**: Daftar koridor lengkap dengan titik singgah, jarak tempuh, durasi perjalanan, daftar halte, dan kalkulator estimasi tarif penumpang.
+- **Pemesanan Kursi & E-Tiket QR (`/pesan/{schedule}`, `/tiket/{bookingCode}`)**: Pemesanan kursi transaksional menggunakan `DB::transaction` dan `lockForUpdate()`, pemilihan metode pembayaran (`Tunai di Terminal`, `QRIS Loket Digital`, `Transfer Bank Lokal`), konfirmasi pembayaran digital, pembatalan tiket, serta kode QR yang dapat dicetak.
+- **Laporan Kondisi Layanan (`/laporan-layanan`)**: Pengiriman keluhan/masukan penumpang dan pelacakan status tindak lanjut berdasarkan nomor tiket laporan (`LPR-...`).
+- **Akun Penumpang (`/login`, `/register`, `/tiket-saya`, `/profil`)**: Riwayat pemesanan tiket pribadi serta pembaruan profil dan kata sandi.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+### Panel Pengelola & Operator (`/admin`)
+- **Ringkasan Operasional (`/admin`)**: Statistik pendapatan lunas, okupansi per koridor, verifikasi cepat check-in tiket, jadwal mendatang, dan antrean laporan terbaru.
+- **Master Terminal & Halte (`/admin/terminals`)**: CRUD lengkap dengan validasi relasi rute.
+- **Master Rute & Tarif (`/admin/routes`)**: CRUD koridor, daftar halte singgah JSON, jarak, durasi, warna koridor, dan tarif.
+- **Master Armada (`/admin/vehicles`)** & **Master Pengemudi (`/admin/drivers`)**: CRUD kendaraan, kapasitas kursi, status kelaikan (`Beroperasi`, `Perawatan`, `Nonaktif`), dan penugasan pengemudi.
+- **Manajemen Jadwal Keberangkatan (`/admin/schedules`)**: CRUD jadwal dengan penyaringan, pembaruan status cepat, serta deteksi bentrok jadwal armada dan pengemudi pada rentang jam yang sama.
+- **Manajemen Pemesanan & Check-in (`/admin/bookings`)**: Verifikasi kode tiket, konfirmasi pembayaran tunai/digital, check-in penumpang, dan pembatalan kursi.
+- **Tindak Lanjut Laporan (`/admin/reports`)**: Pembaruan status laporan (`Baru`, `Diproses`, `Selesai`) beserta catatan operator.
+- **Rekap Operasional & Ekspor CSV (`/admin/rekap`, `/admin/rekap/export-csv`)**: Laporan periodik per koridor dan kategori armada yang dapat dicetak maupun diunduh dalam format CSV UTF-8.
+- **Manajemen Pengguna Sistem (`/admin/users`)**: Pengelolaan akun `admin`, `operator`, dan `passenger` khusus administrator utama.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Struktur Basis Data MySQL (`transloka_db`)
+1. `users` — Akun pengguna (`admin`, `operator`, `passenger`)
+2. `terminals` — Titik terminal, halte, pelabuhan, dan kawasan kampus
+3. `transit_routes` — Trayek koridor, daftar halte singgah, jarak, durasi, dan tarif
+4. `drivers` — Data pengemudi dan nomor SIM
+5. `vehicles` — Data unit armada, nomor polisi, kategori, dan kapasitas kursi
+6. `schedules` — Jadwal keberangkatan per rute, armada, pengemudi, dan sisa kursi
+7. `bookings` — Pemesanan tiket, metode pembayaran, referensi bayar, status lunas, dan check-in
+8. `service_reports` — Laporan layanan masyarakat dan catatan tindak lanjut operator
 
-## Learning Laravel
+## Cara Menjalankan Proyek Secara Lokal
+1. Pastikan PHP 8.4, Composer, Node.js, dan MySQL sudah terpasang, lalu buat database `transloka_db` di MySQL.
+2. Salin konfigurasi `.env` dan sesuaikan koneksi MySQL (`DB_DATABASE=transloka_db`).
+3. Jalankan instalasi dan migrasi:
+   ```powershell
+   composer install
+   npm install
+   npm run build
+   php artisan migrate:fresh --seed
+   php artisan serve
+   ```
+4. Buka `http://127.0.0.1:8000` di peramban web.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## Akun Pengujian Bawaan
+| Peran | Email | Kata Sandi |
+| :--- | :--- | :--- |
+| Administrator Dinas | `admin@transloka.id` | `password123` |
+| Operator Loket | `operator@transloka.id` | `password123` |
+| Penumpang | `penumpang@transloka.id` | `password123` |
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
-```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+## Pengujian Otomatis
+Jalankan seluruh rangkaian uji fitur PHPUnit:
+```powershell
+php artisan test
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
-
-## Contributing
-
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Dokumentasi sistem terstruktur untuk bahan laporan Tugas Besar tersedia di [docs/LAPORAN_SISTEM.md](docs/LAPORAN_SISTEM.md).

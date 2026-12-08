@@ -2,8 +2,51 @@
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
+@source '../views/**/*.blade.php';
 
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-sans: 'DM Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-serif: 'Cormorant Garamond', Georgia, serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+    html {
+        scroll-behavior: smooth;
+        background-color: #ffffff;
+        color: #0f172a;
+        font-family: 'DM Sans', ui-sans-serif, system-ui, sans-serif;
+    }
+
+    body {
+        background-color: #ffffff;
+        color: #0f172a;
+        -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3 {
+        font-family: 'Cormorant Garamond', Georgia, serif;
+        font-style: normal;
+    }
+}
+
+/* Fixed architectural top navigation transition inspired by editorial layouts */
+.site-nav {
+    transition: background-color 0.25s ease, border-color 0.25s ease;
+}
+
+.site-nav.is-scrolled {
+    background-color: rgba(255, 255, 255, 0.96);
+    border-bottom: 1px solid rgba(15, 23, 42, 0.12);
+    backdrop-filter: blur(8px);
+}
+
+@media print {
+    .no-print {
+        display: none !important;
+    }
+
+    body {
+        background: #ffffff !important;
+    }
 }

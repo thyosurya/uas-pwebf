@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Logo TransLoka">
+  <rect width="64" height="64" fill="#0F1B2D"/>
+  <rect x="2" y="2" width="60" height="60" fill="none" stroke="#0F766E" stroke-width="2"/>
+  <line x1="12" y1="48" x2="52" y2="48" stroke="#0F766E" stroke-width="3.5"/>
+  <circle cx="18" cy="48" r="3.5" fill="#FFFFFF" stroke="#0F766E" stroke-width="2"/>
+  <circle cx="46" cy="48" r="3.5" fill="#FFFFFF" stroke="#0F766E" stroke-width="2"/>
+  <path d="M16 17h18v4h-6.5v17h-5V21H16v-4zm20 0h5v17h9v4H36V17z" fill="#FFFFFF"/>
+</svg>

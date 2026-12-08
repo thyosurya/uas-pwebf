@@ -18,7 +18,10 @@ class Booking extends Model
         'boarding_stop',
         'seat_count',
         'total_fare',
+        'payment_method',
+        'payment_reference',
         'payment_status',
+        'paid_at',
         'checkin_status',
         'checked_in_at',
     ];
@@ -28,6 +31,7 @@ class Booking extends Model
         return [
             'seat_count' => 'integer',
             'total_fare' => 'integer',
+            'paid_at' => 'datetime',
             'checked_in_at' => 'datetime',
         ];
     }
@@ -49,6 +53,15 @@ class Booking extends Model
             'paid' => 'Lunas',
             'cancelled' => 'Dibatalkan',
             default => ucfirst($this->payment_status),
+        };
+    }
+
+    public function paymentMethodLabel(): string
+    {
+        return match ($this->payment_method) {
+            'qris' => 'QRIS Loket Digital',
+            'transfer' => 'Transfer Bank Lokal',
+            default => 'Tunai di Terminal',
         };
     }
 
