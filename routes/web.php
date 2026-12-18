@@ -55,21 +55,38 @@ Route::prefix('admin')
         Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
 
         Route::resource('terminals', TerminalController::class)->except(['show']);
+        Route::patch('terminals/{terminal}/toggle', [TerminalController::class, 'toggleStatus'])
+            ->name('terminals.toggle');
+
         Route::resource('routes', TransitRouteController::class)->except(['show']);
+        Route::patch('routes/{route}/toggle', [TransitRouteController::class, 'toggleStatus'])
+            ->name('routes.toggle');
+
         Route::resource('drivers', DriverController::class)->except(['show']);
+        Route::patch('drivers/{driver}/status', [DriverController::class, 'updateStatus'])
+            ->name('drivers.status');
+
         Route::resource('vehicles', VehicleController::class)->except(['show']);
+        Route::patch('vehicles/{vehicle}/status', [VehicleController::class, 'updateStatus'])
+            ->name('vehicles.status');
+
         Route::resource('schedules', ScheduleController::class)->except(['show']);
         Route::patch('schedules/{schedule}/status', [ScheduleController::class, 'updateStatus'])
             ->name('schedules.status');
+        Route::post('schedules/{schedule}/duplicate', [ScheduleController::class, 'duplicateNextDay'])
+            ->name('schedules.duplicate');
 
         Route::get('bookings', [BookingManagementController::class, 'index'])->name('bookings.index');
+        Route::get('bookings/export-csv', [BookingManagementController::class, 'exportCsv'])->name('bookings.export-csv');
         Route::post('bookings/verify', [BookingManagementController::class, 'verifyCode'])->name('bookings.verify');
+        Route::post('bookings/bulk', [BookingManagementController::class, 'bulkAction'])->name('bookings.bulk');
         Route::patch('bookings/{booking}/paid', [BookingManagementController::class, 'markPaid'])->name('bookings.paid');
         Route::patch('bookings/{booking}/checkin', [BookingManagementController::class, 'checkIn'])->name('bookings.checkin');
         Route::patch('bookings/{booking}/cancel', [BookingManagementController::class, 'cancel'])->name('bookings.cancel');
 
         Route::get('reports', [ServiceReportController::class, 'index'])->name('reports.index');
         Route::patch('reports/{report}', [ServiceReportController::class, 'update'])->name('reports.update');
+        Route::delete('reports/{report}', [ServiceReportController::class, 'destroy'])->name('reports.destroy');
 
         Route::get('rekap', [AnalyticsReportController::class, 'index'])->name('analytics.index');
         Route::get('rekap/export-csv', [AnalyticsReportController::class, 'exportCsv'])->name('analytics.export-csv');

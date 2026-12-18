@@ -241,4 +241,40 @@ document.addEventListener('DOMContentLoaded', () => {
         routeSelect?.addEventListener('change', recalcEstimator);
         seatsInput?.addEventListener('input', recalcEstimator);
     }
+
+    // Bulk checkbox selection for admin bookings table
+    const bulkSelectAll = document.getElementById('bulk-select-all');
+    const bulkCheckboxes = Array.from(document.querySelectorAll('.bulk-item-checkbox'));
+    const bulkCountEl = document.getElementById('bulk-selected-count');
+    const bulkForm = document.getElementById('bulk-bookings-form');
+
+    if (bulkCheckboxes.length > 0 || bulkSelectAll) {
+        const updateBulkState = () => {
+            const checkedCount = bulkCheckboxes.filter((cb) => cb.checked).length;
+            if (bulkCountEl) bulkCountEl.textContent = String(checkedCount);
+            if (bulkSelectAll) {
+                bulkSelectAll.checked = bulkCheckboxes.length > 0 && checkedCount === bulkCheckboxes.length;
+                bulkSelectAll.indeterminate = checkedCount > 0 && checkedCount < bulkCheckboxes.length;
+            }
+        };
+
+        bulkSelectAll?.addEventListener('change', () => {
+            bulkCheckboxes.forEach((cb) => {
+                cb.checked = bulkSelectAll.checked;
+            });
+            updateBulkState();
+        });
+
+        bulkCheckboxes.forEach((cb) => cb.addEventListener('change', updateBulkState));
+
+        bulkForm?.addEventListener('submit', (e) => {
+            const checkedCount = bulkCheckboxes.filter((cb) => cb.checked).length;
+            if (checkedCount === 0) {
+                e.preventDefault();
+                alert('Pilih minimal satu transaksi tiket terlebih dahulu.');
+            }
+        });
+
+        updateBulkState();
+    }
 });

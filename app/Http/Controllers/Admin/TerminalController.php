@@ -10,13 +10,46 @@ use Illuminate\View\View;
 
 class TerminalController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
-        $terminals = Terminal::withCount(['originRoutes', 'destinationRoutes'])
-            ->orderBy('code')
-            ->get();
+        $query = Terminal::withCount(['originRoutes', 'destinationRoutes']);
 
-        return view('admin.terminals.index', compact('terminals'));
+        if ($request->filled('q')) {
+            $search = trim((string) $request->input('q'));
+            $query->where(function ($q) use ($search) {
+                $q->where('code', 'like', "%{$search}%")
+                    ->orWhere('name', 'like', "%{$search}%")
+                    ->orWhere('district', 'like', "%{$search}%")
+                    ->orWhere('address', 'like', "%{$search}%");
+            });
+        }
+
+        if ($request->filled('type')) {
+            $query->where('type', (string) $request->input('type'));
+        }
+
+        if ($request->filled('status')) {
+            $query->where('is_active', $request->input('status') === 'active');
+        }
+
+        $sort = (string) $request->input('sort', 'code');
+        match ($sort) {
+            'name' => $query->orderBy('name'),
+            'district' => $query->orderBy('district')->orderBy('name'),
+            'newest' => $query->latest(),
+            default => $query->orderBy('code'),
+        };
+
+        $terminals = $query->paginate(10)->withQueryString();
+
+        $summary = [
+            'total' => Terminal::count(),
+            'active' => Terminal::where('is_active', true)->count(),
+            'inactive' => Terminal::where('is_active', false)->count(),
+            'filtered' => $terminals->total(),
+        ];
+
+        return view('admin.terminals.index', compact('terminals', 'summary'));
     }
 
     public function create(): View
@@ -63,6 +96,14 @@ class TerminalController extends Controller
         $terminal->update($validated);
 
         return redirect()->route('admin.terminals.index')->with('success', 'Data terminal atau halte berhasil diperbarui.');
+    }
+
+    public function toggleStatus(Terminal $terminal): RedirectResponse
+    {
+        $terminal->update(['is_active' => ! $terminal->is_active]);
+        $label = $terminal->is_active ? 'diaktifkan' : 'dinonaktifkan';
+
+        return back()->with('success', "Terminal {$terminal->code} berhasil {$label}.");
     }
 
     public function destroy(Terminal $terminal): RedirectResponse

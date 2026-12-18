@@ -1,0 +1,560 @@
+<mxfile host="app.diagrams.net" modified="2026-12-08T12:35:00.000Z" agent="TransLoka Architecture Generator" version="24.7.17" type="device">
+  <diagram id="arsitektur-sistem" name="1. Arsitektur Sistem (Component)">
+    <mxGraphModel dx="1420" dy="880" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="920" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+
+        <!-- Title Banner -->
+        <mxCell id="arch-title" value="Arsitektur Sistem Informasi Pengelolaan Transportasi Lokal (TransLoka — Laravel 13 + MySQL 8.4)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#0F1B2D;strokeColor=#0F1B2D;fontColor=#FFFFFF;fontSize=16;fontStyle=1;align=left;spacingLeft=20;" vertex="1" parent="1">
+          <mxGeometry x="30" y="20" width="1340" height="50" as="geometry"/>
+        </mxCell>
+
+        <!-- Layer 1: Client / Presentation -->
+        <mxCell id="layer-client" value="Presentation Layer (Client Browser — Vite + Tailwind CSS v4 + QRCode JS)" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;fillColor=#F4F6F9;strokeColor=#CBD5E1;fontColor=#0F172A;fontSize=13;fontStyle=1;spacingTop=8;" vertex="1" parent="1">
+          <mxGeometry x="30" y="90" width="1340" height="145" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="cli-public" value="&lt;b&gt;Portal Publik &amp;amp; Penumpang&lt;/b&gt;&lt;br&gt;home.blade.php, schedules.blade.php,&lt;br&gt;routes.blade.php, book.blade.php,&lt;br&gt;ticket.blade.php (QR), reports.blade.php" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0F766E;strokeWidth=2;fontColor=#0F172A;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="60" y="130" width="380" height="85" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="cli-auth" value="&lt;b&gt;Akun &amp;amp; Autentikasi Penumpang&lt;/b&gt;&lt;br&gt;login.blade.php, register.blade.php,&lt;br&gt;my-bookings.blade.php, profile.blade.php" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1D4ED8;strokeWidth=2;fontColor=#0F172A;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="480" y="130" width="360" height="85" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="cli-admin" value="&lt;b&gt;Panel Pengelola &amp;amp; Operator (/admin)&lt;/b&gt;&lt;br&gt;dashboard, terminals, routes, drivers,&lt;br&gt;vehicles, schedules, bookings, reports,&lt;br&gt;analytics (Cetak &amp;amp; CSV), users" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0F1B2D;strokeWidth=2;fontColor=#0F172A;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="880" y="130" width="460" height="85" as="geometry"/>
+        </mxCell>
+
+        <!-- Layer 2: Routing & Middleware -->
+        <mxCell id="layer-http" value="HTTP Routing &amp; Security Layer (Laravel 13)" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;fillColor=#FFFFFF;strokeColor=#94A3B8;fontColor=#0F172A;fontSize=13;fontStyle=1;spacingTop=8;" vertex="1" parent="1">
+          <mxGeometry x="30" y="260" width="1340" height="115" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="http-router" value="&lt;b&gt;Web Router (routes/web.php)&lt;/b&gt;&lt;br&gt;Public GET/POST | Auth Group | Prefix /admin" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#64748B;fontColor=#0F172A;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="60" y="300" width="400" height="55" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="http-mw-auth" value="&lt;b&gt;Middleware: auth, guest, CSRF&lt;/b&gt;&lt;br&gt;Session Cookie + Bcrypt Hash" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#64748B;fontColor=#0F172A;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="500" y="300" width="360" height="55" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="http-mw-op" value="&lt;b&gt;Middleware: EnsureAdminOrOperator (operator)&lt;/b&gt;&lt;br&gt;RBAC Check: role IN ('admin', 'operator') else 403" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#B45309;strokeWidth=1.5;fontColor=#0F172A;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="900" y="300" width="440" height="55" as="geometry"/>
+        </mxCell>
+
+        <!-- Layer 3: Application / Controllers -->
+        <mxCell id="layer-app" value="Application &amp; Business Logic Layer (Controllers &amp; Eloquent ORM)" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;fillColor=#F4F6F9;strokeColor=#CBD5E1;fontColor=#0F172A;fontSize=13;fontStyle=1;spacingTop=8;" vertex="1" parent="1">
+          <mxGeometry x="30" y="400" width="1340" height="260" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="ctrl-public" value="&lt;b&gt;Public &amp;amp; Passenger Controllers&lt;/b&gt;&lt;br&gt;• PublicTransitController (home, schedules JSON, routesDirectory, reportPage, submitReport)&lt;br&gt;• BookingController (create, store [lockForUpdate], show, lookup, confirmPayment, cancelByPassenger, myBookings)&lt;br&gt;• AuthController (showLogin, login, showRegister, register, logout)&lt;br&gt;• ProfileController (edit, update, updatePassword)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0F766E;strokeWidth=1.5;fontColor=#0F172A;fontSize=11;align=left;spacingLeft=12;spacingRight=10;" vertex="1" parent="1">
+          <mxGeometry x="60" y="440" width="580" height="115" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="ctrl-admin" value="&lt;b&gt;Admin &amp;amp; Operator Controllers (App\Http\Controllers\Admin)&lt;/b&gt;&lt;br&gt;• DashboardController (index)  |  • TerminalController (CRUD)&lt;br&gt;• TransitRouteController (CRUD)  |  • DriverController (CRUD)&lt;br&gt;• VehicleController (CRUD)  |  • ScheduleController (CRUD + Conflict Check + updateStatus)&lt;br&gt;• BookingManagementController (index, verifyCode, markPaid, checkIn, cancel)&lt;br&gt;• ServiceReportController (index, update)  |  • AnalyticsReportController (index, exportCsv)&lt;br&gt;• UserController (CRUD — Khusus role admin)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0F1B2D;strokeWidth=1.5;fontColor=#0F172A;fontSize=11;align=left;spacingLeft=12;spacingRight=10;" vertex="1" parent="1">
+          <mxGeometry x="680" y="440" width="660" height="115" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="orm-layer" value="&lt;b&gt;Eloquent Models (app/Models)&lt;/b&gt; — User | Terminal | TransitRoute | Driver | Vehicle | Schedule | Booking | ServiceReport" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#E6FFFA;strokeColor=#0F766E;strokeWidth=1.5;fontColor=#0F172A;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="60" y="580" width="1280" height="55" as="geometry"/>
+        </mxCell>
+
+        <!-- Layer 4: Data Layer -->
+        <mxCell id="layer-db" value="Data Persistence Layer (MySQL 8.4.3 — Database: transloka_db)" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;fillColor=#0F1B2D;strokeColor=#0F1B2D;fontColor=#FFFFFF;fontSize=13;fontStyle=1;spacingTop=8;" vertex="1" parent="1">
+          <mxGeometry x="30" y="685" width="1340" height="190" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="db-users" value="&lt;b&gt;users&lt;/b&gt;&lt;br&gt;id, name, email,&lt;br&gt;role, phone, password" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=10;fillColor=#FFFFFF;strokeColor=#0F766E;fontColor=#0F172A;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="55" y="735" width="145" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="db-terminals" value="&lt;b&gt;terminals&lt;/b&gt;&lt;br&gt;id, code, name,&lt;br&gt;type, district, is_active" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=10;fillColor=#FFFFFF;strokeColor=#0F766E;fontColor=#0F172A;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="215" y="735" width="145" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="db-routes" value="&lt;b&gt;transit_routes&lt;/b&gt;&lt;br&gt;id, code, origin/dest,&lt;br&gt;stops(JSON), fare" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=10;fillColor=#FFFFFF;strokeColor=#0F766E;fontColor=#0F172A;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="375" y="735" width="150" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="db-drivers" value="&lt;b&gt;drivers&lt;/b&gt;&lt;br&gt;id, license_number,&lt;br&gt;name, phone, status" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=10;fillColor=#FFFFFF;strokeColor=#0F766E;fontColor=#0F172A;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="540" y="735" width="145" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="db-vehicles" value="&lt;b&gt;vehicles&lt;/b&gt;&lt;br&gt;id, unit_code, plate,&lt;br&gt;category, seat_capacity" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=10;fillColor=#FFFFFF;strokeColor=#0F766E;fontColor=#0F172A;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="700" y="735" width="150" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="db-schedules" value="&lt;b&gt;schedules&lt;/b&gt;&lt;br&gt;id, schedule_code,&lt;br&gt;date, time, avail_seats" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=10;fillColor=#FFFFFF;strokeColor=#0F766E;fontColor=#0F172A;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="865" y="735" width="150" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="db-bookings" value="&lt;b&gt;bookings&lt;/b&gt;&lt;br&gt;id, booking_code,&lt;br&gt;payment_method, status" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=10;fillColor=#FFFFFF;strokeColor=#0F766E;fontColor=#0F172A;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="1030" y="735" width="155" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="db-reports" value="&lt;b&gt;service_reports&lt;/b&gt;&lt;br&gt;id, ticket_number,&lt;br&gt;category, status, note" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=10;fillColor=#FFFFFF;strokeColor=#0F766E;fontColor=#0F172A;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="1200" y="735" width="145" height="90" as="geometry"/>
+        </mxCell>
+
+        <!-- Connectors -->
+        <mxCell id="e-pub-router" style="edgeStyle=orthogonalEdgeStyle;endArrow=classic;html=1;strokeColor=#0F766E;strokeWidth=1.5;" edge="1" parent="1" source="cli-public" target="http-router">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e-auth-mw" style="edgeStyle=orthogonalEdgeStyle;endArrow=classic;html=1;strokeColor=#1D4ED8;strokeWidth=1.5;" edge="1" parent="1" source="cli-auth" target="http-mw-auth">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e-adm-mw" style="edgeStyle=orthogonalEdgeStyle;endArrow=classic;html=1;strokeColor=#0F1B2D;strokeWidth=1.5;" edge="1" parent="1" source="cli-admin" target="http-mw-op">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e-router-pubctrl" style="edgeStyle=orthogonalEdgeStyle;endArrow=classic;html=1;strokeColor=#475569;strokeWidth=1.5;" edge="1" parent="1" source="http-router" target="ctrl-public">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e-mw-admctrl" style="edgeStyle=orthogonalEdgeStyle;endArrow=classic;html=1;strokeColor=#B45309;strokeWidth=1.5;" edge="1" parent="1" source="http-mw-op" target="ctrl-admin">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e-pub-orm" style="edgeStyle=orthogonalEdgeStyle;endArrow=classic;html=1;strokeColor=#0F766E;strokeWidth=1.5;" edge="1" parent="1" source="ctrl-public" target="orm-layer">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e-adm-orm" style="edgeStyle=orthogonalEdgeStyle;endArrow=classic;html=1;strokeColor=#0F1B2D;strokeWidth=1.5;" edge="1" parent="1" source="ctrl-admin" target="orm-layer">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e-orm-db" value="PDO MySQL (TCP 3306)" style="edgeStyle=orthogonalEdgeStyle;endArrow=classic;startArrow=classic;html=1;strokeColor=#0F766E;strokeWidth=2;fontColor=#FFFFFF;fontStyle=1;labelBackgroundColor=#0F1B2D;" edge="1" parent="1" source="orm-layer" target="layer-db">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+
+  <diagram id="use-case-diagram" name="2. Use Case Diagram">
+    <mxGraphModel dx="1420" dy="980" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1360" pageHeight="980" math="0" shadow="0">
+      <root>
+        <mxCell id="uc-0"/>
+        <mxCell id="uc-1" parent="uc-0"/>
+
+        <mxCell id="uc-title" value="Use Case Diagram — Sistem Informasi Pengelolaan Transportasi Lokal (TransLoka)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#0F1B2D;strokeColor=#0F1B2D;fontColor=#FFFFFF;fontSize=15;fontStyle=1;align=left;spacingLeft=20;" vertex="1" parent="uc-1">
+          <mxGeometry x="30" y="20" width="1300" height="45" as="geometry"/>
+        </mxCell>
+
+        <!-- System Boundary -->
+        <mxCell id="uc-sys" value="TransLoka — Sistem Pengelolaan Transportasi Lokal" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;fillColor=#F8FAFC;strokeColor=#0F1B2D;strokeWidth=2;fontColor=#0F1B2D;fontSize=13;fontStyle=1;spacingTop=10;" vertex="1" parent="uc-1">
+          <mxGeometry x="250" y="85" width="850" height="860" as="geometry"/>
+        </mxCell>
+
+        <!-- Actors (Left: Public & Passenger) -->
+        <mxCell id="act-guest" value="Tamu / Publik" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#FFFFFF;strokeColor=#0F766E;strokeWidth=2;fontColor=#0F172A;fontStyle=1;" vertex="1" parent="uc-1">
+          <mxGeometry x="90" y="210" width="40" height="75" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="act-passenger" value="Penumpang&#xa;Terdaftar" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#FFFFFF;strokeColor=#1D4ED8;strokeWidth=2;fontColor=#0F172A;fontStyle=1;" vertex="1" parent="uc-1">
+          <mxGeometry x="90" y="540" width="40" height="75" as="geometry"/>
+        </mxCell>
+
+        <!-- Generalization Passenger -> Guest -->
+        <mxCell id="gen-pass-guest" style="endArrow=block;endFill=0;html=1;strokeColor=#475569;strokeWidth=1.5;" edge="1" parent="uc-1" source="act-passenger" target="act-guest">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <!-- Actors (Right: Operator & Admin) -->
+        <mxCell id="act-operator" value="Operator Loket" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#FFFFFF;strokeColor=#0F1B2D;strokeWidth=2;fontColor=#0F172A;fontStyle=1;" vertex="1" parent="uc-1">
+          <mxGeometry x="1200" y="340" width="40" height="75" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="act-admin" value="Administrator&#xa;Dinas" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#FFFFFF;strokeColor=#B45309;strokeWidth=2;fontColor=#0F172A;fontStyle=1;" vertex="1" parent="uc-1">
+          <mxGeometry x="1200" y="720" width="40" height="75" as="geometry"/>
+        </mxCell>
+
+        <!-- Generalization Admin -> Operator -->
+        <mxCell id="gen-adm-op" style="endArrow=block;endFill=0;html=1;strokeColor=#475569;strokeWidth=1.5;" edge="1" parent="uc-1" source="act-admin" target="act-operator">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <!-- Public Use Cases -->
+        <mxCell id="uc-home" value="Lihat Beranda &amp; Skema&#xa;Koridor Interaktif" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0F766E;strokeWidth=1.5;fontSize=11;" vertex="1" parent="uc-1">
+          <mxGeometry x="300" y="130" width="210" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="uc-search" value="Cari Jadwal Keberangkatan&#xa;(Filter AJAX Dinamis)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0F766E;strokeWidth=1.5;fontSize=11;" vertex="1" parent="uc-1">
+          <mxGeometry x="300" y="200" width="210" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="uc-routes" value="Lihat Rute, Halte &amp;&#xa;Kalkulator Estimasi Tarif" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0F766E;strokeWidth=1.5;fontSize=11;" vertex="1" parent="uc-1">
+          <mxGeometry x="300" y="270" width="210" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="uc-book" value="Pesan Kursi &amp; Terbitkan&#xa;E-Tiket Kode QR" style="ellipse;whiteSpace=wrap;html=1;fillColor=#E6FFFA;strokeColor=#0F766E;strokeWidth=2;fontSize=11;fontStyle=1;" vertex="1" parent="uc-1">
+          <mxGeometry x="300" y="340" width="210" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="uc-ticket-ops" value="Cek, Konfirmasi Bayar Digital&#xa;&amp; Batalkan Tiket" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0F766E;strokeWidth=1.5;fontSize=11;" vertex="1" parent="uc-1">
+          <mxGeometry x="550" y="340" width="210" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="uc-report" value="Kirim &amp; Lacak Laporan&#xa;Kondisi Layanan" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0F766E;strokeWidth=1.5;fontSize=11;" vertex="1" parent="uc-1">
+          <mxGeometry x="300" y="410" width="210" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="uc-auth" value="Registrasi &amp; Login Akun" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1D4ED8;strokeWidth=1.5;fontSize=11;" vertex="1" parent="uc-1">
+          <mxGeometry x="300" y="485" width="210" height="50" as="geometry"/>
+        </mxCell>
+
+        <!-- Passenger Use Cases -->
+        <mxCell id="uc-mine" value="Lihat Riwayat Tiket Saya" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1D4ED8;strokeWidth=1.5;fontSize=11;" vertex="1" parent="uc-1">
+          <mxGeometry x="300" y="555" width="210" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="uc-profile" value="Kelola Profil &amp; Kata Sandi" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1D4ED8;strokeWidth=1.5;fontSize=11;" vertex="1" parent="uc-1">
+          <mxGeometry x="300" y="620" width="210" height="50" as="geometry"/>
+        </mxCell>
+
+        <!-- Operator & Admin Use Cases -->
+        <mxCell id="uc-dash" value="Pantau Ringkasan Operasional&#xa;&amp; Okupansi Koridor" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0F1B2D;strokeWidth=1.5;fontSize=11;" vertex="1" parent="uc-1">
+          <mxGeometry x="830" y="130" width="230" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="uc-master" value="Kelola Master Terminal, Rute,&#xa;Armada &amp; Pengemudi (CRUD)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0F1B2D;strokeWidth=1.5;fontSize=11;" vertex="1" parent="uc-1">
+          <mxGeometry x="830" y="210" width="230" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="uc-sched" value="Kelola Jadwal Keberangkatan&#xa;&amp; Status Perjalanan" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0F1B2D;strokeWidth=1.5;fontSize=11;" vertex="1" parent="uc-1">
+          <mxGeometry x="830" y="290" width="230" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="uc-conflict" value="Validasi Bentrok Armada&#xa;&amp; Pengemudi" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#B45309;strokeWidth=1.5;fontSize=11;" vertex="1" parent="uc-1">
+          <mxGeometry x="560" y="255" width="200" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="uc-checkin" value="Verifikasi Pembayaran &amp;&#xa;Check-in Kode Tiket QR" style="ellipse;whiteSpace=wrap;html=1;fillColor=#E6FFFA;strokeColor=#0F1B2D;strokeWidth=2;fontSize=11;fontStyle=1;" vertex="1" parent="uc-1">
+          <mxGeometry x="830" y="380" width="230" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="uc-rep-adm" value="Tindak Lanjut Laporan&#xa;Penumpang" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0F1B2D;strokeWidth=1.5;fontSize=11;" vertex="1" parent="uc-1">
+          <mxGeometry x="830" y="465" width="230" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="uc-recap" value="Lihat Rekap Operasional,&#xa;Cetak &amp; Ekspor CSV" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0F1B2D;strokeWidth=1.5;fontSize=11;" vertex="1" parent="uc-1">
+          <mxGeometry x="830" y="550" width="230" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="uc-users" value="Kelola Pengguna Sistem&#xa;(Admin, Operator, Penumpang)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#B45309;strokeWidth=2;fontSize=11;fontStyle=1;" vertex="1" parent="uc-1">
+          <mxGeometry x="830" y="730" width="230" height="60" as="geometry"/>
+        </mxCell>
+
+        <!-- Include / Extend dashed lines -->
+        <mxCell id="rel-ext-ticket" value="&amp;lt;&amp;lt;extend&amp;gt;&amp;gt;" style="endArrow=open;dashed=1;html=1;strokeColor=#475569;fontSize=10;" edge="1" parent="uc-1" source="uc-ticket-ops" target="uc-book">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="rel-inc-conflict" value="&amp;lt;&amp;lt;include&amp;gt;&amp;gt;" style="endArrow=open;dashed=1;html=1;strokeColor=#B45309;fontSize=10;" edge="1" parent="uc-1" source="uc-sched" target="uc-conflict">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <!-- Actor Associations -->
+        <mxCell id="a-g-1" style="endArrow=none;html=1;strokeColor=#0F766E;" edge="1" parent="uc-1" source="act-guest" target="uc-home"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="a-g-2" style="endArrow=none;html=1;strokeColor=#0F766E;" edge="1" parent="uc-1" source="act-guest" target="uc-search"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="a-g-3" style="endArrow=none;html=1;strokeColor=#0F766E;" edge="1" parent="uc-1" source="act-guest" target="uc-routes"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="a-g-4" style="endArrow=none;html=1;strokeColor=#0F766E;" edge="1" parent="uc-1" source="act-guest" target="uc-book"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="a-g-5" style="endArrow=none;html=1;strokeColor=#0F766E;" edge="1" parent="uc-1" source="act-guest" target="uc-report"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="a-g-6" style="endArrow=none;html=1;strokeColor=#1D4ED8;" edge="1" parent="uc-1" source="act-guest" target="uc-auth"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <mxCell id="a-p-1" style="endArrow=none;html=1;strokeColor=#1D4ED8;" edge="1" parent="uc-1" source="act-passenger" target="uc-mine"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="a-p-2" style="endArrow=none;html=1;strokeColor=#1D4ED8;" edge="1" parent="uc-1" source="act-passenger" target="uc-profile"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <mxCell id="a-o-1" style="endArrow=none;html=1;strokeColor=#0F1B2D;" edge="1" parent="uc-1" source="act-operator" target="uc-dash"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="a-o-2" style="endArrow=none;html=1;strokeColor=#0F1B2D;" edge="1" parent="uc-1" source="act-operator" target="uc-master"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="a-o-3" style="endArrow=none;html=1;strokeColor=#0F1B2D;" edge="1" parent="uc-1" source="act-operator" target="uc-sched"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="a-o-4" style="endArrow=none;html=1;strokeColor=#0F1B2D;" edge="1" parent="uc-1" source="act-operator" target="uc-checkin"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="a-o-5" style="endArrow=none;html=1;strokeColor=#0F1B2D;" edge="1" parent="uc-1" source="act-operator" target="uc-rep-adm"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="a-o-6" style="endArrow=none;html=1;strokeColor=#0F1B2D;" edge="1" parent="uc-1" source="act-operator" target="uc-recap"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <mxCell id="a-a-1" style="endArrow=none;html=1;strokeColor=#B45309;strokeWidth=1.5;" edge="1" parent="uc-1" source="act-admin" target="uc-users"><mxGeometry relative="1" as="geometry"/></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+
+  <diagram id="class-diagram" name="3. Class Diagram (Eloquent Models)">
+    <mxGraphModel dx="1520" dy="1020" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1500" pageHeight="1040" math="0" shadow="0">
+      <root>
+        <mxCell id="cd-0"/>
+        <mxCell id="cd-1" parent="cd-0"/>
+
+        <mxCell id="cd-title" value="Class Diagram — Model Domain &amp; Relasi Eloquent ORM (TransLoka)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#0F1B2D;strokeColor=#0F1B2D;fontColor=#FFFFFF;fontSize=15;fontStyle=1;align=left;spacingLeft=20;" vertex="1" parent="cd-1">
+          <mxGeometry x="30" y="20" width="1440" height="45" as="geometry"/>
+        </mxCell>
+
+        <!-- Class: User -->
+        <mxCell id="cls-user" value="User (users)" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;fillColor=#0F1B2D;fontColor=#FFFFFF;strokeColor=#0F1B2D;" vertex="1" parent="cd-1">
+          <mxGeometry x="40" y="95" width="270" height="205" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls-user-attr" value="+ id: bigint&#xa;+ name: string&#xa;+ email: string&#xa;+ role: string (admin|operator|passenger)&#xa;+ phone: ?string&#xa;# password: hashed" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=top;spacingLeft=8;spacingRight=6;spacingTop=4;spacingBottom=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontColor=#0F172A;" vertex="1" parent="cls-user">
+          <mxGeometry y="28" width="270" height="96" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls-user-sep" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=#CBD5E1;" vertex="1" parent="cls-user">
+          <mxGeometry y="124" width="270" height="8" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls-user-meth" value="+ bookings(): HasMany&#xa;+ serviceReports(): HasMany&#xa;+ isAdminOrOperator(): bool" style="text;strokeColor=none;fillColor=#F8FAFC;align=left;verticalAlign=top;spacingLeft=8;spacingRight=6;spacingTop=4;spacingBottom=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontColor=#0F172A;" vertex="1" parent="cls-user">
+          <mxGeometry y="132" width="270" height="73" as="geometry"/>
+        </mxCell>
+
+        <!-- Class: ServiceReport -->
+        <mxCell id="cls-report" value="ServiceReport (service_reports)" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;fillColor=#0F766E;fontColor=#FFFFFF;strokeColor=#0F766E;" vertex="1" parent="cd-1">
+          <mxGeometry x="40" y="380" width="280" height="270" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls-report-attr" value="+ id: bigint&#xa;+ ticket_number: string&#xa;+ user_id: ?bigint (FK)&#xa;+ reporter_name: string&#xa;+ reporter_phone: string&#xa;+ transit_route_id: ?bigint (FK)&#xa;+ vehicle_id: ?bigint (FK)&#xa;+ category: enum&#xa;+ message: text&#xa;+ status: enum (baru|diproses|selesai)&#xa;+ operator_note: ?text" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=top;spacingLeft=8;spacingRight=6;spacingTop=4;spacingBottom=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontColor=#0F172A;" vertex="1" parent="cls-report">
+          <mxGeometry y="28" width="280" height="162" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls-report-sep" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=#CBD5E1;" vertex="1" parent="cls-report">
+          <mxGeometry y="190" width="280" height="8" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls-report-meth" value="+ user(): BelongsTo&#xa;+ transitRoute(): BelongsTo&#xa;+ vehicle(): BelongsTo&#xa;+ categoryLabel(): string" style="text;strokeColor=none;fillColor=#F8FAFC;align=left;verticalAlign=top;spacingLeft=8;spacingRight=6;spacingTop=4;spacingBottom=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontColor=#0F172A;" vertex="1" parent="cls-report">
+          <mxGeometry y="198" width="280" height="72" as="geometry"/>
+        </mxCell>
+
+        <!-- Class: Booking -->
+        <mxCell id="cls-booking" value="Booking (bookings)" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;fillColor=#0F1B2D;fontColor=#FFFFFF;strokeColor=#0F1B2D;" vertex="1" parent="cd-1">
+          <mxGeometry x="410" y="95" width="290" height="320" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls-booking-attr" value="+ id: bigint&#xa;+ booking_code: string&#xa;+ schedule_id: bigint (FK)&#xa;+ user_id: ?bigint (FK)&#xa;+ passenger_name: string&#xa;+ passenger_phone: string&#xa;+ boarding_stop: string&#xa;+ seat_count: int&#xa;+ total_fare: int&#xa;+ payment_method: enum (tunai|qris|transfer)&#xa;+ payment_reference: ?string&#xa;+ payment_status: enum (pending|paid|cancelled)&#xa;+ paid_at: ?datetime&#xa;+ checkin_status: enum&#xa;+ checked_in_at: ?datetime" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=top;spacingLeft=8;spacingRight=6;spacingTop=4;spacingBottom=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontColor=#0F172A;" vertex="1" parent="cls-booking">
+          <mxGeometry y="28" width="290" height="214" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls-booking-sep" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=#CBD5E1;" vertex="1" parent="cls-booking">
+          <mxGeometry y="242" width="290" height="8" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls-booking-meth" value="+ schedule(): BelongsTo&#xa;+ user(): BelongsTo&#xa;+ paymentStatusLabel(): string&#xa;+ paymentMethodLabel(): string&#xa;+ checkinStatusLabel(): string" style="text;strokeColor=none;fillColor=#F8FAFC;align=left;verticalAlign=top;spacingLeft=8;spacingRight=6;spacingTop=4;spacingBottom=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontColor=#0F172A;" vertex="1" parent="cls-booking">
+          <mxGeometry y="250" width="290" height="70" as="geometry"/>
+        </mxCell>
+
+        <!-- Class: Schedule -->
+        <mxCell id="cls-schedule" value="Schedule (schedules)" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;fillColor=#0F766E;fontColor=#FFFFFF;strokeColor=#0F766E;" vertex="1" parent="cd-1">
+          <mxGeometry x="810" y="95" width="275" height="270" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls-schedule-attr" value="+ id: bigint&#xa;+ schedule_code: string&#xa;+ transit_route_id: bigint (FK)&#xa;+ vehicle_id: bigint (FK)&#xa;+ driver_id: bigint (FK)&#xa;+ departure_date: date&#xa;+ departure_time: time&#xa;+ arrival_time: time&#xa;+ available_seats: int&#xa;+ status: enum (scheduled|departed|arrived|cancelled)&#xa;+ notes: ?string" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=top;spacingLeft=8;spacingRight=6;spacingTop=4;spacingBottom=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontColor=#0F172A;" vertex="1" parent="cls-schedule">
+          <mxGeometry y="28" width="275" height="162" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls-schedule-sep" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=#CBD5E1;" vertex="1" parent="cls-schedule">
+          <mxGeometry y="190" width="275" height="8" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls-schedule-meth" value="+ transitRoute(): BelongsTo&#xa;+ vehicle(): BelongsTo&#xa;+ driver(): BelongsTo&#xa;+ bookings(): HasMany&#xa;+ statusLabel(): string" style="text;strokeColor=none;fillColor=#F8FAFC;align=left;verticalAlign=top;spacingLeft=8;spacingRight=6;spacingTop=4;spacingBottom=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontColor=#0F172A;" vertex="1" parent="cls-schedule">
+          <mxGeometry y="198" width="275" height="72" as="geometry"/>
+        </mxCell>
+
+        <!-- Class: TransitRoute -->
+        <mxCell id="cls-route" value="TransitRoute (transit_routes)" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;fillColor=#1D4ED8;fontColor=#FFFFFF;strokeColor=#1D4ED8;" vertex="1" parent="cd-1">
+          <mxGeometry x="410" y="490" width="290" height="285" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls-route-attr" value="+ id: bigint&#xa;+ code: string&#xa;+ name: string&#xa;+ origin_terminal_id: bigint (FK)&#xa;+ destination_terminal_id: bigint (FK)&#xa;+ stops: array (JSON)&#xa;+ distance_km: decimal(5,1)&#xa;+ estimated_minutes: int&#xa;+ fare: int&#xa;+ vehicle_category: enum&#xa;+ corridor_color: string&#xa;+ is_active: bool" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=top;spacingLeft=8;spacingRight=6;spacingTop=4;spacingBottom=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontColor=#0F172A;" vertex="1" parent="cls-route">
+          <mxGeometry y="28" width="290" height="175" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls-route-sep" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=#CBD5E1;" vertex="1" parent="cls-route">
+          <mxGeometry y="203" width="290" height="8" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls-route-meth" value="+ originTerminal(): BelongsTo&#xa;+ destinationTerminal(): BelongsTo&#xa;+ schedules(): HasMany&#xa;+ serviceReports(): HasMany&#xa;+ formattedFare(): string" style="text;strokeColor=none;fillColor=#F8FAFC;align=left;verticalAlign=top;spacingLeft=8;spacingRight=6;spacingTop=4;spacingBottom=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontColor=#0F172A;" vertex="1" parent="cls-route">
+          <mxGeometry y="211" width="290" height="74" as="geometry"/>
+        </mxCell>
+
+        <!-- Class: Terminal -->
+        <mxCell id="cls-terminal" value="Terminal (terminals)" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;fillColor=#1D4ED8;fontColor=#FFFFFF;strokeColor=#1D4ED8;" vertex="1" parent="cd-1">
+          <mxGeometry x="410" y="830" width="290" height="180" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls-terminal-attr" value="+ id: bigint&#xa;+ code: string&#xa;+ name: string&#xa;+ type: enum (terminal|halte|pelabuhan|kampus)&#xa;+ district: string&#xa;+ address: string&#xa;+ is_active: bool" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=top;spacingLeft=8;spacingRight=6;spacingTop=4;spacingBottom=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontColor=#0F172A;" vertex="1" parent="cls-terminal">
+          <mxGeometry y="28" width="290" height="104" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls-terminal-sep" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=#CBD5E1;" vertex="1" parent="cls-terminal">
+          <mxGeometry y="132" width="290" height="8" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls-terminal-meth" value="+ originRoutes(): HasMany&#xa;+ destinationRoutes(): HasMany" style="text;strokeColor=none;fillColor=#F8FAFC;align=left;verticalAlign=top;spacingLeft=8;spacingRight=6;spacingTop=4;spacingBottom=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontColor=#0F172A;" vertex="1" parent="cls-terminal">
+          <mxGeometry y="140" width="290" height="40" as="geometry"/>
+        </mxCell>
+
+        <!-- Class: Vehicle -->
+        <mxCell id="cls-vehicle" value="Vehicle (vehicles)" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;fillColor=#B45309;fontColor=#FFFFFF;strokeColor=#B45309;" vertex="1" parent="cd-1">
+          <mxGeometry x="810" y="450" width="275" height="245" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls-vehicle-attr" value="+ id: bigint&#xa;+ unit_code: string&#xa;+ plate_number: string&#xa;+ category: enum&#xa;+ brand_model: string&#xa;+ seat_capacity: int&#xa;+ manufacture_year: int&#xa;+ driver_id: ?bigint (FK)&#xa;+ status: enum (operating|maintenance|inactive)" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=top;spacingLeft=8;spacingRight=6;spacingTop=4;spacingBottom=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontColor=#0F172A;" vertex="1" parent="cls-vehicle">
+          <mxGeometry y="28" width="275" height="145" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls-vehicle-sep" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=#CBD5E1;" vertex="1" parent="cls-vehicle">
+          <mxGeometry y="173" width="275" height="8" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls-vehicle-meth" value="+ driver(): BelongsTo&#xa;+ schedules(): HasMany&#xa;+ statusLabel(): string" style="text;strokeColor=none;fillColor=#F8FAFC;align=left;verticalAlign=top;spacingLeft=8;spacingRight=6;spacingTop=4;spacingBottom=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontColor=#0F172A;" vertex="1" parent="cls-vehicle">
+          <mxGeometry y="181" width="275" height="64" as="geometry"/>
+        </mxCell>
+
+        <!-- Class: Driver -->
+        <mxCell id="cls-driver" value="Driver (drivers)" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;fillColor=#B45309;fontColor=#FFFFFF;strokeColor=#B45309;" vertex="1" parent="cd-1">
+          <mxGeometry x="1180" y="450" width="270" height="190" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls-driver-attr" value="+ id: bigint&#xa;+ license_number: string&#xa;+ name: string&#xa;+ phone: string&#xa;+ address: string&#xa;+ status: enum (aktif|cuti|nonaktif)&#xa;+ joined_at: ?date" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=top;spacingLeft=8;spacingRight=6;spacingTop=4;spacingBottom=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontColor=#0F172A;" vertex="1" parent="cls-driver">
+          <mxGeometry y="28" width="270" height="110" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls-driver-sep" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=#CBD5E1;" vertex="1" parent="cls-driver">
+          <mxGeometry y="138" width="270" height="8" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls-driver-meth" value="+ vehicles(): HasMany&#xa;+ schedules(): HasMany" style="text;strokeColor=none;fillColor=#F8FAFC;align=left;verticalAlign=top;spacingLeft=8;spacingRight=6;spacingTop=4;spacingBottom=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontColor=#0F172A;" vertex="1" parent="cls-driver">
+          <mxGeometry y="146" width="270" height="44" as="geometry"/>
+        </mxCell>
+
+        <!-- UML Associations with Multiplicities -->
+        <mxCell id="rel-user-book" value="0..1  membuat  0..*" style="edgeStyle=orthogonalEdgeStyle;endArrow=open;html=1;strokeColor=#0F1B2D;fontSize=10;" edge="1" parent="cd-1" source="cls-user" target="cls-booking">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="rel-user-rep" value="0..1  melaporkan  0..*" style="edgeStyle=orthogonalEdgeStyle;endArrow=open;html=1;strokeColor=#0F766E;fontSize=10;" edge="1" parent="cd-1" source="cls-user" target="cls-report">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="rel-sched-book" value="1  dipesan dalam  0..*" style="edgeStyle=orthogonalEdgeStyle;endArrow=open;html=1;strokeColor=#0F1B2D;fontSize=10;" edge="1" parent="cd-1" source="cls-schedule" target="cls-booking">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="rel-route-sched" value="1  memiliki  0..*" style="edgeStyle=orthogonalEdgeStyle;endArrow=open;html=1;strokeColor=#1D4ED8;fontSize=10;" edge="1" parent="cd-1" source="cls-route" target="cls-schedule">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="rel-term-route" value="1 (asal/tujuan)  1..*" style="edgeStyle=orthogonalEdgeStyle;endArrow=open;html=1;strokeColor=#1D4ED8;fontSize=10;" edge="1" parent="cd-1" source="cls-terminal" target="cls-route">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="rel-veh-sched" value="1  beroperasi  0..*" style="edgeStyle=orthogonalEdgeStyle;endArrow=open;html=1;strokeColor=#B45309;fontSize=10;" edge="1" parent="cd-1" source="cls-vehicle" target="cls-schedule">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="rel-drv-veh" value="0..1  mengemudikan  0..*" style="edgeStyle=orthogonalEdgeStyle;endArrow=open;html=1;strokeColor=#B45309;fontSize=10;" edge="1" parent="cd-1" source="cls-driver" target="cls-vehicle">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="rel-drv-sched" value="1  bertugas  0..*" style="edgeStyle=orthogonalEdgeStyle;endArrow=open;html=1;strokeColor=#B45309;fontSize=10;" edge="1" parent="cd-1" source="cls-driver" target="cls-schedule">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1315" y="210"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="rel-route-rep" value="0..1  terkait  0..*" style="edgeStyle=orthogonalEdgeStyle;endArrow=open;html=1;strokeColor=#0F766E;fontSize=10;" edge="1" parent="cd-1" source="cls-route" target="cls-report">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+
+  <diagram id="sequence-booking" name="4. Sequence Diagram (Pemesanan &amp; Check-in QR)">
+    <mxGraphModel dx="1420" dy="920" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="920" math="0" shadow="0">
+      <root>
+        <mxCell id="sq-0"/>
+        <mxCell id="sq-1" parent="sq-0"/>
+
+        <mxCell id="sq-title" value="Sequence Diagram — Alur Pemesanan Tiket, Pembayaran Digital &amp; Check-in QR (TransLoka)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#0F1B2D;strokeColor=#0F1B2D;fontColor=#FFFFFF;fontSize=15;fontStyle=1;align=left;spacingLeft=20;" vertex="1" parent="sq-1">
+          <mxGeometry x="30" y="20" width="1340" height="45" as="geometry"/>
+        </mxCell>
+
+        <!-- Lifelines -->
+        <mxCell id="lf-pass" value="Penumpang" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#FFFFFF;strokeColor=#0F766E;strokeWidth=2;fontStyle=1;size=45;" vertex="1" parent="sq-1">
+          <mxGeometry x="60" y="90" width="130" height="770" as="geometry"/>
+        </mxCell>
+        <mxCell id="lf-ui" value="Browser&#xa;(Vite JS + QRCode)" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#FFFFFF;strokeColor=#1D4ED8;strokeWidth=2;fontStyle=1;size=45;" vertex="1" parent="sq-1">
+          <mxGeometry x="290" y="90" width="150" height="770" as="geometry"/>
+        </mxCell>
+        <mxCell id="lf-ctrl" value="BookingController &amp;&#xa;BookingManagement" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#E6FFFA;strokeColor=#0F766E;strokeWidth=2;fontStyle=1;size=45;" vertex="1" parent="sq-1">
+          <mxGeometry x="550" y="90" width="170" height="770" as="geometry"/>
+        </mxCell>
+        <mxCell id="lf-db" value="MySQL 8.4&#xa;(transloka_db)" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#0F1B2D;fontColor=#FFFFFF;strokeColor=#0F1B2D;strokeWidth=2;fontStyle=1;size=45;" vertex="1" parent="sq-1">
+          <mxGeometry x="840" y="90" width="150" height="770" as="geometry"/>
+        </mxCell>
+        <mxCell id="lf-op" value="Operator Loket&#xa;(/admin/bookings)" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#FEF3C7;strokeColor=#B45309;strokeWidth=2;fontStyle=1;size=45;" vertex="1" parent="sq-1">
+          <mxGeometry x="1120" y="90" width="160" height="770" as="geometry"/>
+        </mxCell>
+
+        <!-- Sequence Messages -->
+        <mxCell id="msg-1" value="1. Cari jadwal &amp; pilih kursi (/jadwal, /pesan/{schedule})" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#0F766E;strokeWidth=1.5;" edge="1" parent="sq-1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="125" y="175" as="sourcePoint"/>
+            <mxPoint x="365" y="175" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="msg-2" value="2. GET /jadwal (Accept: application/json)" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#1D4ED8;strokeWidth=1.5;" edge="1" parent="sq-1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="365" y="215" as="sourcePoint"/>
+            <mxPoint x="635" y="215" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="msg-3" value="3. SELECT schedules WHERE available_seats &gt; 0" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#0F1B2D;strokeWidth=1.5;" edge="1" parent="sq-1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="635" y="250" as="sourcePoint"/>
+            <mxPoint x="915" y="250" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="msg-4" value="4. JSON daftar jadwal &amp; sisa kursi" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;strokeColor=#475569;" edge="1" parent="sq-1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="915" y="285" as="sourcePoint"/>
+            <mxPoint x="365" y="285" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="msg-5" value="5. Isi data penumpang, titik naik, metode bayar &amp; submit" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#0F766E;strokeWidth=1.5;" edge="1" parent="sq-1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="125" y="330" as="sourcePoint"/>
+            <mxPoint x="365" y="330" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="msg-6" value="6. POST /pesan/{schedule} (store)" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#1D4ED8;strokeWidth=1.5;" edge="1" parent="sq-1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="365" y="365" as="sourcePoint"/>
+            <mxPoint x="635" y="365" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="msg-7" value="7. DB::transaction() + lockForUpdate() + decrement seats + INSERT bookings" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#0F1B2D;strokeWidth=1.5;" edge="1" parent="sq-1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="635" y="405" as="sourcePoint"/>
+            <mxPoint x="915" y="405" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="msg-8" value="8. Redirect /tiket/{bookingCode} + Render QR SVG" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;strokeColor=#0F766E;strokeWidth=1.5;" edge="1" parent="sq-1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="635" y="450" as="sourcePoint"/>
+            <mxPoint x="125" y="450" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Alt Frame for Digital Payment -->
+        <mxCell id="alt-pay" value="alt [Metode Pembayaran Digital: QRIS / Transfer]" style="shape=umlFrame;whiteSpace=wrap;html=1;width=290;height=25;fillColor=none;strokeColor=#0F766E;strokeWidth=1.5;fontColor=#0F766E;fontStyle=1;fontSize=11;" vertex="1" parent="sq-1">
+          <mxGeometry x="90" y="485" width="860" height="165" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="msg-9" value="9. Konfirmasi bayar dengan nomor HP pemesan" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#0F766E;strokeWidth=1.5;" edge="1" parent="sq-1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="125" y="535" as="sourcePoint"/>
+            <mxPoint x="365" y="535" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="msg-10" value="10. POST /tiket/{bookingCode}/bayar (confirmPayment)" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#1D4ED8;strokeWidth=1.5;" edge="1" parent="sq-1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="365" y="570" as="sourcePoint"/>
+            <mxPoint x="635" y="570" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="msg-11" value="11. UPDATE bookings SET payment_status='paid', paid_at=NOW()" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#0F1B2D;strokeWidth=1.5;" edge="1" parent="sq-1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="635" y="605" as="sourcePoint"/>
+            <mxPoint x="915" y="605" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="msg-12" value="12. Status Lunas tampil pada E-Tiket QR" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;strokeColor=#0F766E;" edge="1" parent="sq-1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="635" y="635" as="sourcePoint"/>
+            <mxPoint x="125" y="635" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Boarding & Operator Check-in -->
+        <mxCell id="msg-13" value="13. Tunjukkan E-Tiket QR saat naik armada" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#B45309;strokeWidth=1.5;" edge="1" parent="sq-1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="125" y="690" as="sourcePoint"/>
+            <mxPoint x="1200" y="690" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="msg-14" value="14. POST /admin/bookings/verify (verifyCode)" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#B45309;strokeWidth=1.5;" edge="1" parent="sq-1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1200" y="730" as="sourcePoint"/>
+            <mxPoint x="635" y="730" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="msg-15" value="15. UPDATE payment_status='paid', checkin_status='checked_in', checked_in_at=NOW()" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#0F1B2D;strokeWidth=1.5;" edge="1" parent="sq-1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="635" y="770" as="sourcePoint"/>
+            <mxPoint x="915" y="770" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="msg-16" value="16. Konfirmasi penumpang berhasil check-in" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;strokeColor=#B45309;strokeWidth=1.5;" edge="1" parent="sq-1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="635" y="810" as="sourcePoint"/>
+            <mxPoint x="1200" y="810" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

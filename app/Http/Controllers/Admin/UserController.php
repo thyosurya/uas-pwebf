@@ -22,12 +22,38 @@ class UserController extends Controller
     {
         $this->ensureAdmin($request);
 
-        $users = User::withCount('bookings')
-            ->orderByRaw("CASE role WHEN 'admin' THEN 1 WHEN 'operator' THEN 2 ELSE 3 END")
-            ->orderBy('name')
-            ->get();
+        $query = User::withCount('bookings');
 
-        return view('admin.users.index', compact('users'));
+        if ($request->filled('q')) {
+            $search = trim((string) $request->input('q'));
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                    ->orWhere('email', 'like', "%{$search}%")
+                    ->orWhere('phone', 'like', "%{$search}%");
+            });
+        }
+
+        if ($request->filled('role')) {
+            $query->where('role', (string) $request->input('role'));
+        }
+
+        $sort = (string) $request->input('sort', 'role');
+        match ($sort) {
+            'name' => $query->orderBy('name'),
+            'newest' => $query->latest(),
+            default => $query->orderByRaw("CASE role WHEN 'admin' THEN 1 WHEN 'operator' THEN 2 ELSE 3 END")->orderBy('name'),
+        };
+
+        $users = $query->paginate(10)->withQueryString();
+
+        $summary = [
+            'total' => User::count(),
+            'admin' => User::where('role', 'admin')->count(),
+            'operator' => User::where('role', 'operator')->count(),
+            'passenger' => User::where('role', 'passenger')->count(),
+        ];
+
+        return view('admin.users.index', compact('users', 'summary'));
     }
 
     public function create(Request $request): View

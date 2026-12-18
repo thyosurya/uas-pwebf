@@ -10,13 +10,41 @@ use Illuminate\View\View;
 
 class DriverController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
-        $drivers = Driver::withCount(['vehicles', 'schedules'])
-            ->orderBy('name')
-            ->get();
+        $query = Driver::withCount(['vehicles', 'schedules']);
 
-        return view('admin.drivers.index', compact('drivers'));
+        if ($request->filled('q')) {
+            $search = trim((string) $request->input('q'));
+            $query->where(function ($q) use ($search) {
+                $q->where('license_number', 'like', "%{$search}%")
+                    ->orWhere('name', 'like', "%{$search}%")
+                    ->orWhere('phone', 'like', "%{$search}%")
+                    ->orWhere('address', 'like', "%{$search}%");
+            });
+        }
+
+        if ($request->filled('status')) {
+            $query->where('status', (string) $request->input('status'));
+        }
+
+        $sort = (string) $request->input('sort', 'name');
+        match ($sort) {
+            'joined_desc' => $query->orderByDesc('joined_at'),
+            'schedules_desc' => $query->orderByDesc('schedules_count')->orderBy('name'),
+            default => $query->orderBy('name'),
+        };
+
+        $drivers = $query->paginate(10)->withQueryString();
+
+        $summary = [
+            'total' => Driver::count(),
+            'aktif' => Driver::where('status', 'aktif')->count(),
+            'cuti' => Driver::where('status', 'cuti')->count(),
+            'nonaktif' => Driver::where('status', 'nonaktif')->count(),
+        ];
+
+        return view('admin.drivers.index', compact('drivers', 'summary'));
     }
 
     public function create(): View
@@ -59,6 +87,17 @@ class DriverController extends Controller
         $driver->update($validated);
 
         return redirect()->route('admin.drivers.index')->with('success', 'Data pengemudi berhasil diperbarui.');
+    }
+
+    public function updateStatus(Request $request, Driver $driver): RedirectResponse
+    {
+        $validated = $request->validate([
+            'status' => ['required', 'in:aktif,cuti,nonaktif'],
+        ]);
+
+        $driver->update(['status' => $validated['status']]);
+
+        return back()->with('success', "Status pengemudi {$driver->name} diperbarui menjadi {$driver->status}.");
     }
 
     public function destroy(Driver $driver): RedirectResponse

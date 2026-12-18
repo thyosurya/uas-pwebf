@@ -11,14 +11,52 @@ use Illuminate\View\View;
 
 class VehicleController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
-        $vehicles = Vehicle::with('driver')
-            ->withCount('schedules')
-            ->orderBy('unit_code')
-            ->get();
+        $query = Vehicle::with('driver')
+            ->withCount('schedules');
 
-        return view('admin.vehicles.index', compact('vehicles'));
+        if ($request->filled('q')) {
+            $search = trim((string) $request->input('q'));
+            $query->where(function ($q) use ($search) {
+                $q->where('unit_code', 'like', "%{$search}%")
+                    ->orWhere('plate_number', 'like', "%{$search}%")
+                    ->orWhere('brand_model', 'like', "%{$search}%")
+                    ->orWhereHas('driver', fn ($dq) => $dq->where('name', 'like', "%{$search}%"));
+            });
+        }
+
+        if ($request->filled('category')) {
+            $query->where('category', (string) $request->input('category'));
+        }
+
+        if ($request->filled('status')) {
+            $query->where('status', (string) $request->input('status'));
+        }
+
+        if ($request->input('driver_state') === 'assigned') {
+            $query->whereNotNull('driver_id');
+        } elseif ($request->input('driver_state') === 'unassigned') {
+            $query->whereNull('driver_id');
+        }
+
+        $sort = (string) $request->input('sort', 'unit_code');
+        match ($sort) {
+            'capacity_desc' => $query->orderByDesc('seat_capacity'),
+            'year_desc' => $query->orderByDesc('manufacture_year'),
+            default => $query->orderBy('unit_code'),
+        };
+
+        $vehicles = $query->paginate(10)->withQueryString();
+
+        $summary = [
+            'total' => Vehicle::count(),
+            'operating' => Vehicle::where('status', 'operating')->count(),
+            'maintenance' => Vehicle::where('status', 'maintenance')->count(),
+            'total_capacity' => (int) Vehicle::where('status', 'operating')->sum('seat_capacity'),
+        ];
+
+        return view('admin.vehicles.index', compact('vehicles', 'summary'));
     }
 
     public function create(): View
@@ -82,6 +120,17 @@ class VehicleController extends Controller
         $vehicle->update($validated);
 
         return redirect()->route('admin.vehicles.index')->with('success', 'Data armada berhasil diperbarui.');
+    }
+
+    public function updateStatus(Request $request, Vehicle $vehicle): RedirectResponse
+    {
+        $validated = $request->validate([
+            'status' => ['required', 'in:operating,maintenance,inactive'],
+        ]);
+
+        $vehicle->update(['status' => $validated['status']]);
+
+        return back()->with('success', "Status unit {$vehicle->unit_code} diperbarui menjadi {$vehicle->statusLabel()}.");
     }
 
     public function destroy(Vehicle $vehicle): RedirectResponse

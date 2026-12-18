@@ -17,19 +17,27 @@ class AnalyticsReportController extends Controller
     public function index(Request $request): View
     {
         [$startDate, $endDate] = $this->resolveDateRange($request);
+        $routeId = $request->filled('transit_route_id') ? (int) $request->input('transit_route_id') : null;
+        $category = $request->filled('category') ? (string) $request->input('category') : null;
 
-        $data = $this->buildRecapData($startDate, $endDate);
+        $data = $this->buildRecapData($startDate, $endDate, $routeId, $category);
+        $allRoutes = TransitRoute::orderBy('code')->get();
 
         return view('admin.analytics.index', array_merge($data, [
             'startDate' => $startDate->toDateString(),
             'endDate' => $endDate->toDateString(),
+            'selectedRouteId' => $routeId,
+            'selectedCategory' => $category,
+            'allRoutes' => $allRoutes,
         ]));
     }
 
     public function exportCsv(Request $request): StreamedResponse
     {
         [$startDate, $endDate] = $this->resolveDateRange($request);
-        $data = $this->buildRecapData($startDate, $endDate);
+        $routeId = $request->filled('transit_route_id') ? (int) $request->input('transit_route_id') : null;
+        $category = $request->filled('category') ? (string) $request->input('category') : null;
+        $data = $this->buildRecapData($startDate, $endDate, $routeId, $category);
 
         $filename = 'rekap-transloka-' . $startDate->format('Ymd') . '-' . $endDate->format('Ymd') . '.csv';
 
@@ -45,6 +53,13 @@ class AnalyticsReportController extends Controller
             fputcsv($out, ['Total Kursi Terjual', $data['summary']['sold_seats']]);
             fputcsv($out, ['Jadwal Tiba di Tujuan', $data['summary']['arrived_schedules']]);
             fputcsv($out, ['Laporan Layanan Selesai', $data['summary']['resolved_reports']]);
+            fputcsv($out, []);
+
+            fputcsv($out, ['REKAP PER METODE PEMBAYARAN (LUNAS)']);
+            fputcsv($out, ['Metode Pembayaran', 'Jumlah Transaksi', 'Total Pendapatan (Rp)']);
+            foreach ($data['paymentMethodRecap'] as $pm) {
+                fputcsv($out, [$pm['label'], $pm['count'], $pm['paid_revenue']]);
+            }
             fputcsv($out, []);
 
             fputcsv($out, ['REKAP PER KORIDOR']);
@@ -99,19 +114,31 @@ class AnalyticsReportController extends Controller
         return [$start, $end];
     }
 
-    private function buildRecapData(Carbon $startDate, Carbon $endDate): array
+    private function buildRecapData(Carbon $startDate, Carbon $endDate, ?int $routeId = null, ?string $category = null): array
     {
+        $routesQuery = TransitRoute::orderBy('code');
+        if ($routeId) {
+            $routesQuery->where('id', $routeId);
+        }
+        if ($category) {
+            $routesQuery->where('vehicle_category', $category);
+        }
+        $routes = $routesQuery->get();
+        $filteredRouteIds = $routes->pluck('id');
+
+        $schedulesInRange = Schedule::whereBetween('departure_date', [$startDate->toDateString(), $endDate->toDateString()])
+            ->whereIn('transit_route_id', $filteredRouteIds)
+            ->get();
+
+        $scheduleIds = $schedulesInRange->pluck('id');
+
         $bookings = Booking::with(['schedule.transitRoute'])
-            ->whereHas('schedule', function ($q) use ($startDate, $endDate) {
-                $q->whereBetween('departure_date', [$startDate->toDateString(), $endDate->toDateString()]);
-            })
+            ->whereIn('schedule_id', $scheduleIds)
             ->latest()
             ->get();
 
         $paidBookings = $bookings->where('payment_status', 'paid');
         $activeBookings = $bookings->where('payment_status', '!=', 'cancelled');
-
-        $schedulesInRange = Schedule::whereBetween('departure_date', [$startDate->toDateString(), $endDate->toDateString()])->get();
 
         $summary = [
             'paid_transactions' => $paidBookings->count(),
@@ -120,15 +147,15 @@ class AnalyticsReportController extends Controller
             'arrived_schedules' => $schedulesInRange->where('status', 'arrived')->count(),
             'total_schedules' => $schedulesInRange->count(),
             'resolved_reports' => ServiceReport::whereBetween('created_at', [$startDate, $endDate])
+                ->when($routeId, fn ($q) => $q->where('transit_route_id', $routeId))
                 ->where('status', 'selesai')
                 ->count(),
         ];
 
-        $routes = TransitRoute::orderBy('code')->get();
         $routeRecap = $routes->map(function (TransitRoute $route) use ($schedulesInRange, $bookings) {
             $routeSchedules = $schedulesInRange->where('transit_route_id', $route->id);
-            $scheduleIds = $routeSchedules->pluck('id');
-            $routeBookings = $bookings->whereIn('schedule_id', $scheduleIds);
+            $rScheduleIds = $routeSchedules->pluck('id');
+            $routeBookings = $bookings->whereIn('schedule_id', $rScheduleIds);
 
             return [
                 'code' => $route->code,
@@ -140,15 +167,32 @@ class AnalyticsReportController extends Controller
             ];
         });
 
-        $categoryRecap = $routeRecap->groupBy('category')->map(function ($items, $category) {
+        $categoryRecap = $routeRecap->groupBy('category')->map(function ($items, $cat) {
             return [
-                'category' => $category,
+                'category' => $cat,
                 'schedule_count' => $items->sum('schedule_count'),
                 'sold_seats' => $items->sum('sold_seats'),
                 'paid_revenue' => $items->sum('paid_revenue'),
             ];
         })->values();
 
-        return compact('summary', 'routeRecap', 'categoryRecap', 'bookings');
+        $paymentLabels = [
+            'qris' => 'QRIS Loket Digital',
+            'transfer' => 'Transfer Bank Lokal',
+            'tunai' => 'Tunai di Terminal',
+        ];
+
+        $paymentMethodRecap = collect($paymentLabels)->map(function ($label, $method) use ($paidBookings) {
+            $items = $paidBookings->where('payment_method', $method);
+
+            return [
+                'method' => $method,
+                'label' => $label,
+                'count' => $items->count(),
+                'paid_revenue' => (int) $items->sum('total_fare'),
+            ];
+        })->values();
+
+        return compact('summary', 'routeRecap', 'categoryRecap', 'paymentMethodRecap', 'bookings');
     }
 }

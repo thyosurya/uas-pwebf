@@ -17,12 +17,26 @@ class ScheduleController extends Controller
     public function index(Request $request): View
     {
         $query = Schedule::with(['transitRoute.originTerminal', 'transitRoute.destinationTerminal', 'vehicle', 'driver'])
-            ->withCount('bookings')
-            ->orderByDesc('departure_date')
-            ->orderBy('departure_time');
+            ->withCount('bookings');
 
         if ($request->filled('date')) {
             $query->whereDate('departure_date', $request->string('date'));
+        }
+
+        if ($request->filled('date_from')) {
+            $query->whereDate('departure_date', '>=', $request->string('date_from'));
+        }
+
+        if ($request->filled('date_to')) {
+            $query->whereDate('departure_date', '<=', $request->string('date_to'));
+        }
+
+        if ($request->filled('transit_route_id')) {
+            $query->where('transit_route_id', (int) $request->input('transit_route_id'));
+        }
+
+        if ($request->filled('vehicle_id')) {
+            $query->where('vehicle_id', (int) $request->input('vehicle_id'));
         }
 
         if ($request->filled('status')) {
@@ -34,13 +48,30 @@ class ScheduleController extends Controller
             $query->where(function ($q) use ($search) {
                 $q->where('schedule_code', 'like', "%{$search}%")
                     ->orWhereHas('transitRoute', fn ($rq) => $rq->where('code', 'like', "%{$search}%")->orWhere('name', 'like', "%{$search}%"))
-                    ->orWhereHas('vehicle', fn ($vq) => $vq->where('unit_code', 'like', "%{$search}%")->orWhere('plate_number', 'like', "%{$search}%"));
+                    ->orWhereHas('vehicle', fn ($vq) => $vq->where('unit_code', 'like', "%{$search}%")->orWhere('plate_number', 'like', "%{$search}%"))
+                    ->orWhereHas('driver', fn ($dq) => $dq->where('name', 'like', "%{$search}%"));
             });
         }
 
-        $schedules = $query->get();
+        $sort = (string) $request->input('sort', 'date_desc');
+        match ($sort) {
+            'date_asc' => $query->orderBy('departure_date')->orderBy('departure_time'),
+            'seats_asc' => $query->orderBy('available_seats')->orderByDesc('departure_date'),
+            default => $query->orderByDesc('departure_date')->orderBy('departure_time'),
+        };
 
-        return view('admin.schedules.index', compact('schedules'));
+        $schedules = $query->paginate(10)->withQueryString();
+        $routes = TransitRoute::orderBy('code')->get();
+        $vehicles = Vehicle::orderBy('unit_code')->get();
+
+        $summary = [
+            'total' => Schedule::count(),
+            'scheduled' => Schedule::where('status', 'scheduled')->count(),
+            'departed' => Schedule::where('status', 'departed')->count(),
+            'arrived' => Schedule::where('status', 'arrived')->count(),
+        ];
+
+        return view('admin.schedules.index', compact('schedules', 'routes', 'vehicles', 'summary'));
     }
 
     public function create(): View
@@ -130,6 +161,47 @@ class ScheduleController extends Controller
         $schedule->update(['status' => $validated['status']]);
 
         return back()->with('success', "Status jadwal {$schedule->schedule_code} berhasil diperbarui.");
+    }
+
+    public function duplicateNextDay(Schedule $schedule): RedirectResponse
+    {
+        $nextDate = $schedule->departure_date->copy()->addDay()->toDateString();
+        $depShort = substr($schedule->departure_time, 0, 5);
+        $arrShort = substr($schedule->arrival_time, 0, 5);
+
+        $payload = [
+            'transit_route_id' => $schedule->transit_route_id,
+            'vehicle_id' => $schedule->vehicle_id,
+            'driver_id' => $schedule->driver_id,
+            'departure_date' => $nextDate,
+            'departure_time' => $depShort,
+            'arrival_time' => $arrShort,
+            'status' => 'scheduled',
+        ];
+
+        try {
+            $this->ensureNoScheduleConflict($payload);
+        } catch (ValidationException $e) {
+            return back()->with('error', collect($e->errors())->flatten()->first() ?? 'Gagal menduplikasi jadwal karena bentrok waktu.');
+        }
+
+        $newCode = 'JDW-' . now()->format('md') . '-' . strtoupper(substr(bin2hex(random_bytes(2)), 0, 4));
+        $vehicle = Vehicle::findOrFail($schedule->vehicle_id);
+
+        Schedule::create([
+            'schedule_code' => $newCode,
+            'transit_route_id' => $schedule->transit_route_id,
+            'vehicle_id' => $schedule->vehicle_id,
+            'driver_id' => $schedule->driver_id,
+            'departure_date' => $nextDate,
+            'departure_time' => $schedule->departure_time,
+            'arrival_time' => $schedule->arrival_time,
+            'available_seats' => $vehicle->seat_capacity,
+            'status' => 'scheduled',
+            'notes' => $schedule->notes,
+        ]);
+
+        return back()->with('success', "Jadwal {$schedule->schedule_code} berhasil diduplikasi ke tanggal {$nextDate} dengan kode {$newCode}.");
     }
 
     public function destroy(Schedule $schedule): RedirectResponse

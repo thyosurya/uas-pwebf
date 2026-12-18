@@ -274,4 +274,172 @@ class TransLokaTest extends TestCase
         $csvResponse->assertOk();
         $this->assertStringContainsString('text/csv', (string) $csvResponse->headers->get('Content-Type'));
     }
+
+    public function test_admin_master_filtering_and_quick_toggles_work(): void
+    {
+        $admin = User::where('email', 'admin@transloka.id')->firstOrFail();
+
+        // Terminals filter & toggle
+        $this->actingAs($admin)
+            ->get(route('admin.terminals.index', ['type' => 'pelabuhan', 'q' => 'Pelabuhan']))
+            ->assertOk()
+            ->assertSee('PLB-GRT')
+            ->assertDontSee('TRM-LIM');
+
+        $terminal = Terminal::where('code', 'PLB-GRT')->firstOrFail();
+        $this->actingAs($admin)
+            ->patch(route('admin.terminals.toggle', $terminal))
+            ->assertRedirect();
+        $this->assertFalse($terminal->fresh()->is_active);
+
+        // Routes filter & toggle
+        $this->actingAs($admin)
+            ->get(route('admin.routes.index', ['category' => 'Shuttle', 'sort' => 'fare_desc']))
+            ->assertOk()
+            ->assertSee('SH-01')
+            ->assertDontSee('BL-01');
+
+        $route = TransitRoute::where('code', 'SH-01')->firstOrFail();
+        $this->actingAs($admin)
+            ->patch(route('admin.routes.toggle', $route))
+            ->assertRedirect();
+        $this->assertFalse($route->fresh()->is_active);
+
+        // Drivers filter & quick status
+        $this->actingAs($admin)
+            ->get(route('admin.drivers.index', ['status' => 'cuti']))
+            ->assertOk()
+            ->assertSee('Imran Biki');
+
+        $driver = Driver::where('status', 'cuti')->firstOrFail();
+        $this->actingAs($admin)
+            ->patch(route('admin.drivers.status', $driver), ['status' => 'aktif'])
+            ->assertRedirect();
+        $this->assertSame('aktif', $driver->fresh()->status);
+
+        // Vehicles filter & quick status
+        $this->actingAs($admin)
+            ->get(route('admin.vehicles.index', ['status' => 'maintenance', 'category' => 'Angkot']))
+            ->assertOk()
+            ->assertSee('ARM-07');
+
+        $vehicle = Vehicle::where('unit_code', 'ARM-07')->firstOrFail();
+        $this->actingAs($admin)
+            ->patch(route('admin.vehicles.status', $vehicle), ['status' => 'operating'])
+            ->assertRedirect();
+        $this->assertSame('operating', $vehicle->fresh()->status);
+    }
+
+    public function test_admin_schedule_filtering_and_duplicate_next_day_work(): void
+    {
+        $admin = User::where('email', 'admin@transloka.id')->firstOrFail();
+        $schedule = Schedule::where('schedule_code', 'JDW-0104')->firstOrFail();
+
+        $this->actingAs($admin)
+            ->get(route('admin.schedules.index', [
+                'transit_route_id' => $schedule->transit_route_id,
+                'status' => 'scheduled',
+            ]))
+            ->assertOk()
+            ->assertSee('JDW-0104');
+
+        $beforeCount = Schedule::count();
+        $this->actingAs($admin)
+            ->post(route('admin.schedules.duplicate', $schedule))
+            ->assertRedirect()
+            ->assertSessionHas('success');
+
+        $this->assertSame($beforeCount + 1, Schedule::count());
+        $nextDate = $schedule->departure_date->copy()->addDay()->toDateString();
+        $this->assertTrue(
+            Schedule::where('transit_route_id', $schedule->transit_route_id)
+                ->whereDate('departure_date', $nextDate)
+                ->where('departure_time', $schedule->departure_time)
+                ->exists()
+        );
+
+        // Duplicating the same slot a second time must be blocked by conflict validation
+        $this->actingAs($admin)
+            ->post(route('admin.schedules.duplicate', $schedule))
+            ->assertRedirect()
+            ->assertSessionHas('error');
+        $this->assertSame($beforeCount + 1, Schedule::count());
+    }
+
+    public function test_admin_bookings_filtering_bulk_actions_and_csv_export_work(): void
+    {
+        $admin = User::where('email', 'admin@transloka.id')->firstOrFail();
+        $pending = Booking::where('payment_status', 'pending')->firstOrFail();
+
+        $this->actingAs($admin)
+            ->get(route('admin.bookings.index', [
+                'payment_method' => 'transfer',
+                'payment_status' => 'pending',
+                'checkin_status' => 'not_checked_in',
+            ]))
+            ->assertOk()
+            ->assertSee($pending->booking_code);
+
+        // Bulk mark_paid then bulk checkin
+        $this->actingAs($admin)
+            ->post(route('admin.bookings.bulk'), [
+                'action' => 'mark_paid',
+                'booking_ids' => [$pending->id],
+            ])
+            ->assertRedirect()
+            ->assertSessionHas('success');
+
+        $pending->refresh();
+        $this->assertSame('paid', $pending->payment_status);
+        $this->assertNotNull($pending->paid_at);
+
+        $this->actingAs($admin)
+            ->post(route('admin.bookings.bulk'), [
+                'action' => 'checkin',
+                'booking_ids' => [$pending->id],
+            ])
+            ->assertRedirect()
+            ->assertSessionHas('success');
+
+        $pending->refresh();
+        $this->assertSame('checked_in', $pending->checkin_status);
+        $this->assertNotNull($pending->checked_in_at);
+
+        // Filtered CSV export
+        $csv = $this->actingAs($admin)
+            ->get(route('admin.bookings.export-csv', ['payment_status' => 'paid']));
+        $csv->assertOk();
+        $this->assertStringContainsString('text/csv', (string) $csv->headers->get('Content-Type'));
+    }
+
+    public function test_admin_reports_users_and_analytics_filtering_work(): void
+    {
+        $admin = User::where('email', 'admin@transloka.id')->firstOrFail();
+
+        // Reports filter & delete
+        $report = ServiceReport::where('status', 'baru')->firstOrFail();
+        $this->actingAs($admin)
+            ->get(route('admin.reports.index', ['status' => 'baru', 'category' => $report->category]))
+            ->assertOk()
+            ->assertSee($report->ticket_number);
+
+        $this->actingAs($admin)
+            ->delete(route('admin.reports.destroy', $report))
+            ->assertRedirect();
+        $this->assertDatabaseMissing('service_reports', ['id' => $report->id]);
+
+        // Users filter
+        $this->actingAs($admin)
+            ->get(route('admin.users.index', ['role' => 'operator', 'q' => 'operator']))
+            ->assertOk()
+            ->assertSee('operator@transloka.id')
+            ->assertDontSee('penumpang@transloka.id');
+
+        // Analytics filter with payment method breakdown
+        $this->actingAs($admin)
+            ->get(route('admin.analytics.index', ['category' => 'Shuttle']))
+            ->assertOk()
+            ->assertSee('Rekap per Metode Pembayaran')
+            ->assertSee('SH-01');
+    }
 }

@@ -11,14 +11,51 @@ use Illuminate\View\View;
 
 class TransitRouteController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
-        $routes = TransitRoute::with(['originTerminal', 'destinationTerminal'])
-            ->withCount('schedules')
-            ->orderBy('code')
-            ->get();
+        $query = TransitRoute::with(['originTerminal', 'destinationTerminal'])
+            ->withCount('schedules');
 
-        return view('admin.routes.index', compact('routes'));
+        if ($request->filled('q')) {
+            $search = trim((string) $request->input('q'));
+            $query->where(function ($q) use ($search) {
+                $q->where('code', 'like', "%{$search}%")
+                    ->orWhere('name', 'like', "%{$search}%")
+                    ->orWhere('description', 'like', "%{$search}%");
+            });
+        }
+
+        if ($request->filled('category')) {
+            $query->where('vehicle_category', (string) $request->input('category'));
+        }
+
+        if ($request->filled('origin_terminal_id')) {
+            $query->where('origin_terminal_id', (int) $request->input('origin_terminal_id'));
+        }
+
+        if ($request->filled('status')) {
+            $query->where('is_active', $request->input('status') === 'active');
+        }
+
+        $sort = (string) $request->input('sort', 'code');
+        match ($sort) {
+            'fare_asc' => $query->orderBy('fare'),
+            'fare_desc' => $query->orderByDesc('fare'),
+            'distance_desc' => $query->orderByDesc('distance_km'),
+            default => $query->orderBy('code'),
+        };
+
+        $routes = $query->paginate(10)->withQueryString();
+        $terminals = Terminal::orderBy('name')->get();
+
+        $summary = [
+            'total' => TransitRoute::count(),
+            'active' => TransitRoute::where('is_active', true)->count(),
+            'avg_fare' => (int) round((float) TransitRoute::avg('fare')),
+            'filtered' => $routes->total(),
+        ];
+
+        return view('admin.routes.index', compact('routes', 'terminals', 'summary'));
     }
 
     public function create(): View
@@ -55,6 +92,14 @@ class TransitRouteController extends Controller
         $route->update($validated);
 
         return redirect()->route('admin.routes.index')->with('success', 'Data rute transportasi berhasil diperbarui.');
+    }
+
+    public function toggleStatus(TransitRoute $route): RedirectResponse
+    {
+        $route->update(['is_active' => ! $route->is_active]);
+        $label = $route->is_active ? 'diaktifkan' : 'dinonaktifkan';
+
+        return back()->with('success', "Koridor {$route->code} berhasil {$label}.");
     }
 
     public function destroy(TransitRoute $route): RedirectResponse
